@@ -1,0 +1,88 @@
+openapi: 3.0.3
+info:
+  title: SkyLink API
+  version: 1.0.0
+servers:
+  - url: http://127.0.0.1:8000/api
+paths:
+  /reservations:
+    get:
+      summary: Listar reservas
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [PENDING, CONFIRMED, CANCELLED, CHECKED_IN]
+        - in: query
+          name: from
+          schema:
+            type: string
+            format: date-time
+        - in: query
+          name: to
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: OK
+    post:
+      summary: Crear reserva con pasajeros
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - flight_number
+                - departure_time
+              properties:
+                flight_number:
+                  type: string
+                departure_time:
+                  type: string
+                  format: date-time
+                passengers:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      first_name:
+                        type: string
+                      last_name:
+                        type: string
+                      document_number:
+                        type: string
+                      email:
+                        type: string
+                        format: email
+      responses:
+        '201':
+          description: Created
+
+  /reservations/{id}/status:
+    patch:
+      summary: Cambiar estado de reserva
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  type: string
+                  enum: [PENDING, CONFIRMED, CANCELLED, CHECKED_IN]
+      responses:
+        '200':
+          description: OK
